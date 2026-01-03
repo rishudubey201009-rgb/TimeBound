@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimeBound - Constraint-Aware Productivity Tracker</title>
+    <link rel="stylesheet" href="main.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⏱️ TimeBound</h1>
+            <p class="subtitle">Constraint-Aware Productivity Tracker</p>
+            <div class="date-selector">
+                <button id="prevDay" class="btn-nav">◀</button>
+                <input type="date" id="selectedDate" />
+                <button id="nextDay" class="btn-nav">▶</button>
+                <span id="dayType" class="day-badge"></span>
+            </div>
+        </header>
+
+        <!-- Quick Stats -->
+        <section class="stats-panel">
+            <div class="stat-card">
+                <h3>Today's Score</h3>
+                <div class="score-display" id="todayScore">--</div>
+            </div>
+            <div class="stat-card">
+                <h3>Weekly Avg</h3>
+                <div class="score-display secondary" id="weeklyAvg">--</div>
+            </div>
+            <div class="stat-card">
+                <h3>Current Streak</h3>
+                <div class="score-display secondary" id="currentStreak">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Available Time</h3>
+                <div class="score-display secondary" id="availableTime">--</div>
+            </div>
+        </section>
+
+        <!-- Tab Navigation -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="planner">📝 Plan Day</button>
+            <button class="tab-btn" data-tab="tracker">✓ Log Actual</button>
+            <button class="tab-btn" data-tab="analytics">📊 Analytics</button>
+        </nav>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- PLANNER TAB -->
+            <div id="planner" class="tab-panel active">
+                <h2>Daily Task Planner</h2>
+                
+                <!-- Fixed Constraints Display -->
+                <div class="constraints-box">
+                    <h3>🔒 Fixed Time Blocks (Locked)</h3>
+                    <div id="fixedBlocks"></div>
+                </div>
+
+                <!-- Task Planning Form -->
+                <div class="planner-form">
+                    <h3>Plan Your Flexible Time</h3>
+                    <div class="form-group">
+                        <label for="taskCategory">Task Category</label>
+                        <select id="taskCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="dsa">DSA (C++) - Priority 1</option>
+                            <option value="python_aiml">Python / AI-ML</option>
+                            <option value="web_projects">Web / Dashboard Projects</option>
+                            <option value="college_work">College Academic Work</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Task Description</label>
+                        <input type="text" id="taskDescription" placeholder="e.g., Practice tree algorithms" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startTime">Start Time</label>
+                            <input type="time" id="startTime" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="endTime">End Time</label>
+                            <input type="time" id="endTime" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Duration</label>
+                            <input type="text" id="duration" readonly placeholder="Auto" />
+                        </div>
+                    </div>
+                    <button id="addTask" class="btn-primary">Add Task</button>
+                    <div id="plannerError" class="error-message"></div>
+                </div>
+
+                <!-- Planned Tasks List -->
+                <div class="tasks-list">
+                    <h3>Today's Plan</h3>
+                    <div id="plannedTasks"></div>
+                    <div class="plan-summary">
+                        <p><strong>Total Planned:</strong> <span id="totalPlanned">0h 0m</span></p>
+                        <p><strong>Remaining:</strong> <span id="remainingTime">0h 0m</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRACKER TAB -->
+            <div id="tracker" class="tab-panel">
+                <h2>Log Actual Time Spent</h2>
+                
+                <div class="tracker-info">
+                    <p>✓ Track what you actually accomplished today</p>
+                    <p>⚠️ Be honest - this builds real productivity insights</p>
+                </div>
+
+                <!-- Actual Time Logging -->
+                <div id="trackerTasks"></div>
+
+                <!-- Quick Log Form -->
+                <div class="quick-log">
+                    <h3>Quick Log (for unplanned tasks)</h3>
+                    <div class="form-row">
+                        <select id="quickCategory">
+                            <option value="">Category</option>
+                            <option value="dsa">DSA (C++)</option>
+                            <option value="python_aiml">Python / AI-ML</option>
+                            <option value="web_projects">Web Projects</option>
+                            <option value="college_work">College Work</option>
+                        </select>
+                        <input type="text" id="quickDesc" placeholder="Description" />
+                        <input type="number" id="quickHours" placeholder="Hours" min="0" step="0.5" />
+                        <button id="addQuickLog" class="btn-secondary">Log</button>
+                    </div>
+                </div>
+
+                <button id="calculateScore" class="btn-primary large">Calculate Today's Score</button>
+                <div id="scoreResult" class="score-result"></div>
+            </div>
+
+            <!-- ANALYTICS TAB -->
+            <div id="analytics" class="tab-panel">
+                <h2>Weekly Analytics & Insights</h2>
+                
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Daily Efficiency Trend</h3>
+                        <canvas id="efficiencyChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Category Time Distribution</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Insights -->
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <h3>📈 Best Day</h3>
+                        <p id="bestDay">--</p>
+                    </div>
+                    <div class="insight-card">
+                        <h3>📉 Needs Attention</h3>
+                        <p id="worstDay">--</p>
+                    </div>
+                    <div class="insight-card">
+                        <h3>⚠️ Most Skipped</h3>
+                        <p id="mostSkipped">--</p>
+                    </div>
+                    <div class="insight-card">
+                        <h3>⏱️ Time Leakage</h3>
+                        <p id="timeLeakage">--</p>
+                    </div>
+                </div>
+
+                <!-- Detailed Stats -->
+                <div class="detailed-stats">
+                    <h3>Weekly Breakdown</h3>
+                    <div id="weeklyBreakdown"></div>
+                </div>
+
+                <button id="exportData" class="btn-secondary">Export Data (JSON)</button>
+                <button id="resetData" class="btn-danger">Reset All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script src="storage.js"></script>
+    <script src="planner.js"></script>
+    <script src="tracker.js"></script>
+    <script src="efficiency.js"></script>
+    <script src="analytics.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
